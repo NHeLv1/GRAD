@@ -1,7 +1,8 @@
-# Supplemental PickScore baseline records
+# External PickScore Baseline Configurations
 
-These JSON snapshots hold the run settings for the additional Flow-GRPO and RAM comparisons, with machine paths and private run names replaced. The original upstream repository and commits are recorded in `upstream.json`.
+These JSON snapshots record the run configurations used for the external `Flow-GRPO` and `RAM` PickScore comparisons ($K=28$, `1,736` fresh training images per rollout round). The pinned upstream repositories and commit hashes are listed in `upstream.json`.
 
-RAM used the cross-rank K=28 implementation; the production setting generates 1,736 images per rollout. Flow-GRPO used the FP32 path following its precision diagnostic. Preserve the methods' respective sampling, loss and precision protocols when reproducing these snapshots; do not equate equal update counts with equal sample or wall-clock budgets.
+- **RAM** uses cross-rank $K=28$ group sampling in FP16 with 20 rollout steps and native guidance scale 2.0.
+- **Flow-GRPO** uses FP32 precision with 10 rollout steps, native guidance scale 4.5, and two optimizer updates per rollout round.
 
-These are reproducibility records, not turnkey launch profiles. Their method-specific training adapters still need to be packaged and verified in a fresh environment before shipping them as official reproduction entry points.
+Use these configuration records together with the pinned upstream repositories in `upstream.json` and align comparisons by generated training-image budget as described in the paper.

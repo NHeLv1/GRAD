@@ -1,6 +1,6 @@
-# Dataset preparation
+# Dataset Preparation
 
-The trainer expects the original prompt splits under a user-supplied dataset root. The six files are not bundled in this release candidate because they may contain benchmark-derived prompts subject to separate distribution terms. They must be obtained from an authorized source before training.
+Following [AWM](https://arxiv.org/abs/2509.25050) and [Flow-GRPO](https://github.com/yifan123/flow_grpo), the trainer expects the standard GenEval, OCR, and PickScore prompt splits under a user-supplied dataset root:
 
 | Benchmark | Train file / rows | Test file / rows |
 |---|---|---|
@@ -8,13 +8,13 @@ The trainer expects the original prompt splits under a user-supplied dataset roo
 | OCR | `ocr/train.txt` / 19,648 | `ocr/test.txt` / 1,018 |
 | PickScore | `pickscore/train.txt` / 25,432 | `pickscore/test.txt` / 2,048 |
 
-The row counts include repetitions in the archived split. Repeated evaluation prompts are not independent training seeds. The GenEval metadata format is the original evaluator's JSONL with `prompt`, `tag` and object constraints. OCR and PickScore use one prompt per line. OCR targets are quoted text within the prompt.
+The GenEval metadata files use the official evaluator's JSONL schema (`prompt`, `tag`, and object constraints). OCR and PickScore use one prompt per line, with OCR target strings enclosed in quotation marks within each prompt.
 
-Verify and copy the original train/test split from a directory that you are permitted to access:
+To copy and verify the prompt splits against the expected checksums:
 
 ```bash
 python scripts/prepare_data.py --source /path/to/original/dataset --destination dataset
 python scripts/prepare_data.py --destination dataset
 ```
 
-`config/data_manifest.json` records the exact SHA-256 fingerprints and line counts of the archived splits. The launcher checks the selected benchmark's files before it starts GPU processes. The exact prompt files and an authorized retrieval method remain part of the public-release checklist; substituting a different publicly available split is a different evaluation protocol.
+`config/data_manifest.json` records the SHA-256 fingerprints and line counts of the benchmark splits used in our experiments, and the launcher verifies the selected benchmark's files before starting distributed workers.

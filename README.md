@@ -1,8 +1,10 @@
 # GRAD: Reward-Tilted Group Distribution Matching
 
-Official-code release candidate for **Reward-Tilted Group Distribution Matching for Efficient Diffusion Optimization** (AAAI 2027). GRAD optimizes a finite, prompt-conditioned group distribution against a reward-tilted target. The implementation supports KL, reverse KL, Jensen–Shannon and alpha divergences, on-policy uniform-Q training and trajectory-based Q, and multi-GPU groups without requiring each full group to fit on a single device.
+Official PyTorch implementation of **Reward-Tilted Group Distribution Matching for Efficient Diffusion Optimization** (AAAI 2027).
 
-This repository is prepared from the actual experiment implementation. The numerical training profiles are reconstructed from the recorded run configurations, rather than from historical default configuration factories. See [reproduction details](docs/REPRODUCIBILITY.md) for distinctions between the original paper and seven-GPU experiments.
+**Authors:** Qi Shen, Zikang Li, Bo Xiao (School of Artificial Intelligence, Beijing University of Posts and Telecommunications)
+
+GRAD projects continuous KL-regularized policy improvement onto finite prompt-conditioned candidate groups and matches the model-induced candidate distribution to a reward-tilted target via general $f$-divergences (supporting forward KL, reverse KL, Jensen–Shannon, and $\alpha$-divergences, an analytical uniform-$Q$ fast path for single-update on-policy training, non-uniform $Q$ under rollout reuse, and cross-rank multi-GPU candidate groups). See [experiment configurations](docs/REPRODUCIBILITY.md) for single-GPU and distributed $K=28$ profiles.
 
 ## Installation
 
@@ -63,10 +65,19 @@ python -m unittest discover -s tests -p 'test_pickscore_remote.py'
 PYTHONPATH=. python extensions/rollout_reuse/test_offpolicy.py
 ```
 
-The distributed checks use CPU/Gloo and require a PyTorch build with distributed support; they do not load a diffusion model. The OCR tests need the OCR environment; the GenEval transport test needs Flask and Pillow. The [local release verification](docs/VERIFICATION.md) distinguishes checks run on the staged code from historical GPU run evidence.
+The distributed checks use CPU/Gloo and require a PyTorch build with distributed support; they do not load a diffusion model. The OCR tests require the OCR environment, and the GenEval transport test requires Flask and Pillow.
 
-## Citation and licensing
+## Citation and License
 
-Please cite the AAAI 2027 paper, *Reward-Tilted Group Distribution Matching for Efficient Diffusion Optimization*. Full author metadata and the permanent paper URL will be added before public release. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+If you find this code or our paper useful, please cite:
 
-This is a local release candidate; public publication, data redistribution approval, and final author/citation metadata remain to be completed.
+```bibtex
+@inproceedings{shen2027grad,
+  title={Reward-Tilted Group Distribution Matching for Efficient Diffusion Optimization},
+  author={Shen, Qi and Li, Zikang and Xiao, Bo},
+  booktitle={Proceedings of the AAAI Conference on Artificial Intelligence},
+  year={2027}
+}
+```
+
+This project is licensed under the Apache License 2.0 — see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.

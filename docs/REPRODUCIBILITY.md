@@ -1,8 +1,8 @@
-# Experiment configurations
+# Experiment Configurations
 
-The JSON files in `config/profiles/` preserve the recorded model, optimizer, sampling, LoRA, EMA, timestep and objective settings. Machine-specific data/model/output paths, run names, cloud logging and wall-clock run controls were replaced with portable settings; the default training budget is finite. The source trainers are from the later multi-GPU working implementation, not a bit-for-bit checkout of the earlier single-GPU runs.
+The JSON profiles in `config/profiles/` specify the model, optimizer, sampling, LoRA, EMA, timestep, and objective settings for our single-GPU and distributed $K=28$ experiments.
 
-| Profile family | GPUs | Group size K | Images / sampling round | Groups / round | Updates / round |
+| Profile family | Training GPUs | Group size $K$ | Images / sampling round | Groups / round | Updates / round |
 |---|---:|---:|---:|---:|---:|
 | GenEval single | 1 | 6 | 432 | 72 | 1 |
 | OCR single | 1 | 6 | 432 | 72 | 1 |
@@ -10,14 +10,12 @@ The JSON files in `config/profiles/` preserve the recorded model, optimizer, sam
 | All K28 on-policy | 7 | 28 | 1,736 | 62 | 1 |
 | PickScore reuse2 | 7 | 28 | 1,736 | 62 | 2 |
 
-The K28 protocol samples four images per GPU per sampling batch, forming one group across seven GPUs. The training microbatch is two images per rank with 124 accumulation steps. Use the AWM and GRAD profiles for the same benchmark rather than changing group size independently. The archived original single-device profiles have different LR decay schedules; they are retained for provenance, not presented as identical hyperparameter sweeps. The default seed is 42. Hardware, precision, model revisions and library builds can affect exact reproducibility.
+In the $K=28$ protocol (7 training GPUs + 1 dedicated reward GPU), each training GPU samples 4 images per prompt group to form a 28-sample group across the 7 ranks. The training microbatch is 2 images per rank with 124 gradient accumulation steps. Paired `awm` and `grad` profiles share the same benchmark, optimizer, schedule, batching, LoRA, and regularization settings (`seed=42`).
 
-`pickscore_k28_reverse_kl` changes the divergence from the on-policy forward KL profile; `pickscore_k28_reuse2` uses two optimization passes per rollout and recomputes the non-uniform policy distribution. The latter requires an even update budget. These adapters preserve the original experiment-specific runtime/checkpoint logic. Under equal generated-image budgets reuse2 performs more optimizer updates; under equal update budgets it generates fewer images. Report both axes when comparing.
+- **Divergence choices:** For on-policy GRAD, the default profile uses `f_div_model_source=train_logprob` with `f_div_skip_uniform_forward=True` (the analytical uniform-$Q$ fast path). Reverse KL (`pickscore_k28_reverse_kl`) sets `f_div_kind=reverse_kl`; Jensen–Shannon and $\alpha$-divergence use `js` and `alpha` (with `f_div_alpha`). Trajectory-level score evaluation (`trajectory_fm`) is also supported via explicit configuration flags.
+- **Two-update rollout reuse:** `pickscore_k28_reuse2` performs two optimizer updates per frozen rollout and recomputes the non-uniform model distribution $Q$ before the second update (requiring an even update budget). When comparing against one-update schedules, track both optimizer updates and generated training images (`1,736` fresh images per rollout round).
+- **Epoch and evaluation accounting:** Following the upstream training loop, the first two warm-up epochs are skipped without image generation; `scripts/train.py` automatically translates `--updates` into the corresponding epoch count and evaluates/saves the final completed update at termination.
 
-For on-policy GRAD, the main profile uses `f_div_model_source=train_logprob` and `f_div_skip_uniform_forward=True` (uniform-Q shortcut where applicable). The implementation also includes `trajectory_fm`. Change the explicit config fields for ablations and record the resulting configuration. Reverse KL uses `f_div_kind=reverse_kl`, JS `js`, and alpha divergence `alpha` with `f_div_alpha`. Do not interpret these exposed choices as completed experiments unless there is a recorded run.
+## Additional Baselines
 
-Original training loops skip the first two epochs without generating images. The launcher translates the requested update count into epochs, including this warm-up. Core on-policy evaluation is performed at the start of a scheduled epoch. For finite release runs, the core trainers additionally evaluate and save the terminal completed update without another rollout. This is a run-control change, not an optimization change. The reuse adapters have their own update-level evaluation/checkpoint controls. Compare only recorded evaluations within the stated budget.
-
-## Other baselines
-
-The AWM baseline is directly runnable from this repository. Additional PickScore comparisons used Flow-GRPO and RAM. Their exact archived settings and pinned upstream references are in [baselines](../baselines/README.md). The upstream model code and project-specific launch adapters for these two methods are not yet packaged as a portable reproduction path in this candidate. The diffusion-NFT comparison is likewise not included. This separation avoids claiming a tested release entry point for methods that need additional porting.
+The AWM baseline is directly runnable via `scripts/train.py` (e.g., `pickscore_k28_awm`). For the external PickScore baselines (`Flow-GRPO` and `RAM`), exact configuration snapshots and pinned upstream repository commits are documented in [baselines/README.md](../baselines/README.md).

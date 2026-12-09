@@ -41,4 +41,4 @@ cd reward_service
 gunicorn -c gunicorn.conf.py 'app_geneval:create_app()'
 ```
 
-In the training environment, `GENEVAL_SERVER_URL=http://127.0.0.1:18085`. The staged transport uses JSON and base64 JPEGs rather than the old serialized Python-object protocol; both the client and server must come from this repository. The detector, scoring logic and JPEG compression convention are retained. Start with one worker per GPU if memory is limited; four workers per GPU is the parallel configuration used in the project. If using an external local checkpoint, ensure it comes from a trusted source and has the correct license.
+In the training environment, set `GENEVAL_SERVER_URL=http://127.0.0.1:18085`. The GenEval service communicates via JSON and base64-encoded JPEGs (retaining the original detector, scoring logic, and JPEG compression convention), so use the matching client and server from this repository. Start with one worker per GPU if memory is limited; four workers per GPU is the parallel configuration used in our experiments.

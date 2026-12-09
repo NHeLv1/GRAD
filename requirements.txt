@@ -1,0 +1,5 @@
+# Standard NVIDIA/PyTorch environment. Vendor images should install
+# requirements-core.txt instead to retain their device-specific framework.
+torch==2.6.0
+torchvision==0.21.0
+-r requirements-core.txt

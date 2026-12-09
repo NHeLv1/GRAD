@@ -1,0 +1,86 @@
+{
+  "geneval_k28_awm": {
+    "benchmark": "geneval",
+    "trainer": "scripts/train_sd3_awm.py",
+    "updates": 100,
+    "world_size": 7
+  },
+  "geneval_k28_grad": {
+    "benchmark": "geneval",
+    "trainer": "scripts/train_sd3_awm_f_divergence.py",
+    "updates": 100,
+    "world_size": 7
+  },
+  "geneval_single_awm": {
+    "benchmark": "geneval",
+    "trainer": "scripts/train_sd3_awm.py",
+    "updates": 200,
+    "world_size": 1
+  },
+  "geneval_single_grad": {
+    "benchmark": "geneval",
+    "trainer": "scripts/train_sd3_awm_f_divergence.py",
+    "updates": 200,
+    "world_size": 1
+  },
+  "ocr_k28_awm": {
+    "benchmark": "ocr",
+    "trainer": "scripts/train_sd3_awm.py",
+    "updates": 100,
+    "world_size": 7
+  },
+  "ocr_k28_grad": {
+    "benchmark": "ocr",
+    "trainer": "scripts/train_sd3_awm_f_divergence.py",
+    "updates": 100,
+    "world_size": 7
+  },
+  "ocr_single_awm": {
+    "benchmark": "ocr",
+    "trainer": "scripts/train_sd3_awm.py",
+    "updates": 200,
+    "world_size": 1
+  },
+  "ocr_single_grad": {
+    "benchmark": "ocr",
+    "trainer": "scripts/train_sd3_awm_f_divergence.py",
+    "updates": 200,
+    "world_size": 1
+  },
+  "pickscore_k28_awm": {
+    "benchmark": "pickscore",
+    "trainer": "scripts/train_sd3_awm.py",
+    "updates": 100,
+    "world_size": 7
+  },
+  "pickscore_k28_grad": {
+    "benchmark": "pickscore",
+    "trainer": "scripts/train_sd3_awm_f_divergence.py",
+    "updates": 100,
+    "world_size": 7
+  },
+  "pickscore_k28_reuse2": {
+    "benchmark": "pickscore",
+    "trainer": "extensions/rollout_reuse/train_offpolicy_pickscore.py",
+    "updates": 200,
+    "world_size": 7
+  },
+  "pickscore_k28_reverse_kl": {
+    "benchmark": "pickscore",
+    "trainer": "extensions/rollout_reuse/train_reverse_kl_pickscore.py",
+    "updates": 200,
+    "world_size": 7
+  },
+  "pickscore_single_awm": {
+    "benchmark": "pickscore",
+    "trainer": "scripts/train_sd3_awm.py",
+    "updates": 200,
+    "world_size": 1
+  },
+  "pickscore_single_grad": {
+    "benchmark": "pickscore",
+    "trainer": "scripts/train_sd3_awm_f_divergence.py",
+    "updates": 200,
+    "world_size": 1
+  }
+}

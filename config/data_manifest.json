@@ -1,0 +1,26 @@
+{
+  "geneval/test_metadata.jsonl": {
+    "lines": 2212,
+    "sha256": "cec4b24b9fee7bac21c8f787054ecc8dc9ff831674037713a4cd35e0f0a74a28"
+  },
+  "geneval/train_metadata.jsonl": {
+    "lines": 50000,
+    "sha256": "34ff787e05efab6fb0c54742f5357d7a850360835818e401a4e55de77f8c9923"
+  },
+  "ocr/test.txt": {
+    "lines": 1018,
+    "sha256": "4dd8caf3ab6ade73bd376c7d14c6ca49b6eacfb1bd321e22c40714ae4a98d4dc"
+  },
+  "ocr/train.txt": {
+    "lines": 19648,
+    "sha256": "2c0123d56a081575f76cb4a75cbec1cecc26d174d22e470cad45f051d616313d"
+  },
+  "pickscore/test.txt": {
+    "lines": 2048,
+    "sha256": "d75c025fa451866e70f7e36243f7cdd93095523cb51f5f9651f2ce3236d20262"
+  },
+  "pickscore/train.txt": {
+    "lines": 25432,
+    "sha256": "2f425adcbb9a6d0feee7c6c448e1cb83a1f71deca9434b803907e2578eca837f"
+  }
+}

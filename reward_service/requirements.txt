@@ -1,0 +1,9 @@
+# Install compatible torch/torchvision and MMDetection 3.3 / MMCV 2.x separately.
+numpy==1.26.4
+Pillow==10.4.0
+opencv-python
+pandas
+open-clip-torch==2.31.0
+clip-benchmark
+flask
+gunicorn

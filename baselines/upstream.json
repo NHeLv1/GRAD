@@ -1,0 +1,10 @@
+{
+  "flow_grpo": {
+    "repository": "https://github.com/yifan123/flow_grpo.git",
+    "commit": "879042cf5707f8b90daa98d147d7deac2317c5da"
+  },
+  "ram": {
+    "repository": "https://github.com/AndreasBergmeister/ram.git",
+    "commit": "9b7002fbd28dcc40bc0e75585c6d6c9c15e4f4be"
+  }
+}

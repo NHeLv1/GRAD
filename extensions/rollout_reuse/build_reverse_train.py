@@ -1,0 +1,78 @@
+"""Add run control to the deployed reverse-KL trainer without changing its loss."""
+from pathlib import Path
+
+
+def generate(source):
+    def replace(old,new):
+        nonlocal source
+        assert source.count(old)==1,(old[:100],source.count(old))
+        source=source.replace(old,new)
+    replace('def main(_):', 'from rkl_runtime import RKLRuntime, RKLWriter, RKLStop\n\ndef main(_):')
+    replace('        config.run_name += "_" + unique_id','        config.run_name = config.run_name')
+    old='''        if config.get("swanlab_enabled", False):
+            import swanlab
+            swanlab.init(
+                project=config.get("swanlab_project", "OPFM"),
+                experiment_name=config.run_name,
+                group=config.get("swanlab_group", None),
+                config=config.to_dict(),
+                logdir=os.path.join(config.logdir, config.run_name, "swanlab"),
+                mode=os.environ.get("SWANLAB_MODE", "online"),
+                public=False,
+            )
+            swanlab.sync_tensorboard_torch()'''
+    replace(old,'        # Direct scalar/PIL logging is handled by RKLWriter.')
+    replace('        tb_writer = SummaryWriter(log_dir=tb_dir)','        tb_writer = RKLWriter(tb_dir, config, accelerator)')
+    replace('            tb_writer.add_scalar(k, float(v.detach().cpu().item()), global_step=step if step is not None else 0)',
+            '            tb_writer.add_scalar(k, float(v.detach().cpu().item()), global_step=step if step is not None else 0)\n'
+            '    tb_writer.log_batch(data, step)')
+    replace('    # ---- LoRA dynamics tracking (per-layer) ----',
+            '    runtime = RKLRuntime(config, accelerator, transformer, optimizer, lr_scheduler, ema,\n'
+            '                         transformer_trainable_parameters, ema_transformer_trainable_parameters, tb_writer)\n\n'
+            '    # ---- LoRA dynamics tracking (per-layer) ----')
+    replace("        test_dataset = TextPromptDataset(config.dataset, 'test')",
+            "        test_dataset = TextPromptDataset(config.dataset, 'test')\n"
+            '        if config.rkl_smoke_eval_limit:\n'
+            '            test_dataset.prompts = test_dataset.prompts[:config.rkl_smoke_eval_limit]')
+    replace('        epoch_start_time = time.time()',
+            '        runtime.begin(epoch, global_step)\n        epoch_start_time = time.time()')
+    replace('            train_sampler.set_epoch(epoch * config.sample.num_batches_per_epoch + i)',
+            '            runtime.check_stop()\n            train_sampler.set_epoch(epoch * config.sample.num_batches_per_epoch + i)')
+    replace('                last_eval_step = global_step',
+            '                last_eval_step = global_step\n                runtime.evaluated(global_step)')
+    replace('            if i==0 and epoch % config.save_freq == 0 and epoch>0 and accelerator.is_main_process:\n'
+            '                save_ckpt(config.save_dir, transformer, global_step, accelerator, ema, transformer_trainable_parameters, config)',
+            '            # Full periodic/best snapshots are saved by RKLRuntime on all ranks.')
+    replace('            images = torch.cat(image_chunks, dim=0) if len(image_chunks) > 1 else image_chunks[0]',
+            '            images = torch.cat(image_chunks, dim=0) if len(image_chunks) > 1 else image_chunks[0]\n'
+            '            runtime.sampled(len(prompts))')
+    replace('        training_start_time = time.time()',
+            '        runtime.check_stop()\n        training_start_time = time.time()')
+    replace('                global_step += 1',
+            '                global_step += 1\n                runtime.updated(global_step, grad_norm)')
+    replace('                tgt_param.data.copy_(tgt_param.detach().data * decay + src_param.detach().clone().data * (1.0 - decay))',
+            '                tgt_param.data.copy_(tgt_param.detach().data * decay + src_param.detach().clone().data * (1.0 - decay))\n'
+            '        runtime.end(epoch, global_step)')
+    begin=source.index('    for epoch in range(first_epoch, config.num_epochs):')
+    end=source.index('    if tb_writer is not None:\n        tb_writer.close()',begin)
+    block=source[begin:end]
+    final_eval='''        runtime.check_stop()
+        if global_step > 0 and last_eval_step != global_step:
+            eval(pipeline, test_dataloader, text_encoders, tokenizers, config, accelerator,
+                 global_step, eval_reward_fn, executor, autocast, ema,
+                 transformer_trainable_parameters, tb_writer=tb_writer)
+            runtime.evaluated(global_step)
+    except RKLStop as stopped:
+        print(f"RKL_STOP {stopped}", flush=True)
+        optimizer.zero_grad()
+    executor.shutdown(wait=True)
+    runtime.finish()
+
+'''
+    source=source[:begin]+'    try:\n'+''.join('    '+line if line.strip() else line for line in block.splitlines(keepends=True))+final_eval+source[end:]
+    return '# Generated by build_reverse_train.py; original loss functions retained.\n'+source
+
+
+if __name__=='__main__':
+    root=Path(__file__).parent
+    (root/'train_reverse_kl_pickscore.py').write_text(generate((root/'original_train.py').read_text()))

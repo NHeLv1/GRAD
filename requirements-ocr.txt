@@ -1,0 +1,6 @@
+# Install in a separate Python 3.10 environment for the CPU reward service.
+numpy==1.26.4
+paddlepaddle==2.6.2
+paddleocr==2.9.1
+python-Levenshtein
+Pillow==10.4.0

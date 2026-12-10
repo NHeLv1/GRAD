@@ -4,6 +4,8 @@ Official PyTorch implementation of **Reward-Tilted Group Distribution Matching f
 
 **Authors:** Qi Shen, Zikang Li, Bo Xiao (School of Artificial Intelligence, Beijing University of Posts and Telecommunications)
 
+**Paper:** [Extended Version (PDF — full paper with proofs & technical appendices)](paper/GRAD_Extended_Version.pdf)
+
 GRAD projects continuous KL-regularized policy improvement onto finite prompt-conditioned candidate groups and matches the model-induced candidate distribution to a reward-tilted target via general $f$-divergences (supporting forward KL, reverse KL, Jensen–Shannon, and $\alpha$-divergences, an analytical uniform-$Q$ fast path for single-update on-policy training, non-uniform $Q$ under rollout reuse, and cross-rank multi-GPU candidate groups). See [experiment configurations](docs/REPRODUCIBILITY.md) for single-GPU and distributed $K=28$ profiles.
 
 ## Installation
